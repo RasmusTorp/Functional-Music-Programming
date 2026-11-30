@@ -1,0 +1,14 @@
+let graph = [("bd", 1),
+             ("hh", 2),
+             ("sn", 3),
+             ("hh", 0)]
+
+let walk graph node =
+      let (event, next) = graph !! node
+      in event : walk graph next
+
+take 8 (walk graph 0)
+
+d1 $ sound $ listToPat $ take 4 (walk graph 0)
+
+hush

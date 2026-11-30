@@ -1,0 +1,63 @@
+import qualified System.Random as Random
+import Data.String (fromString)
+import Data.Char (toLower)
+
+
+type MarkovGraph = Map.Map NodeId (Event, [(NodeId, Double)])
+
+{-
+let markovGraph = Map.fromList
+      [ (0, (Note "C4" 1,   [(1, 0.7), (2, 0.3)]))
+      , (1, (Note "E4" 0.5, [(3, 0.8), (2, 0.2)]))
+      , (2, (Note "G4" 0.5, [(3, 0.6), (0, 0.4)]))
+      , (3, (Note "A4" 1,   [(0, 1.0)]))
+      ] :: MarkovGraph
+-}
+
+let eventDuration e = case e of { Note _ dur -> dur; Rest dur -> dur }
+let eventToPattern e = case e of { Note p dur -> (dur, note (fromString (map toLower p))); Rest dur -> (dur, silence) }
+let toPattern events = timeCat (map eventToPattern events)
+let toTimedPattern events = slow (pure (sum (map eventDuration events) / 4)) (toPattern events)
+
+d1 $ toTimedPattern $ randomTiming durationChoices (Random.mkStdGen 123) $ take 128 $ markovWalk markovGraph 0 (Random.mkStdGen 42)
+
+let durationChoices = [(0.45, 0.15), (0.5, 0.35), (1, 0.3)] :: [(Duration, Double)]
+
+let withDuration dur event = case event of { Note p _ -> Note p dur; Rest _ -> Rest dur }
+
+let randomTimingWith choices rng events = zipWith withDuration (map (\r -> chooseNext r choices) (Random.randomRs (0.0, 1.0) rng :: [Double])) events
+
+randomTimingWith durationChoices (Random.mkStdGen 123) (take 8 (markovWalk markovGraph 0 (Random.mkStdGen 42)))
+
+let chooseNext r edges =
+      case edges of
+        [] -> error "No outgoing edges"
+        [(node, _)] -> node
+        (node, p):rest ->
+          if r < p
+          then node
+          else chooseNext (r - p) rest
+
+
+let markovWalk graph node rng =
+      case Map.lookup node graph of
+        Nothing -> []
+        Just (event, []) -> [event]
+        Just (event, edges) ->
+          let (r, rng') = Random.randomR (0.0, 1.0) rng
+              next = chooseNext r edges
+          in event : markovWalk graph next rng'
+
+take 12 (markovWalk markovGraph 0 (Random.mkStdGen 67))
+
+d1 $ slow 4 $ toPattern (take 25 (markovWalk markovGraph 0 (Random.mkStdGen 43))) # s "supersaw" # gain 0.65
+
+d1 $ toTimedPattern
+   (randomTiming (Random.mkStdGen 123)
+     (take 128 (markovWalk markovGraph 0 (Random.mkStdGen 42))))
+   # s "supersaw"
+
+d1 $ toTimedPattern (randomTimingWith durationChoices (Random.mkStdGen 123) (take 128 (markovWalk markovGraph 0 (Random.mkStdGen 42)))) # s "superpiano"
+
+
+hush

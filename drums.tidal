@@ -1,0 +1,29 @@
+setcps (140/60/4)
+
+d2 $ s "bd:3*4"
+   # gain 1.2
+   # shape 0.35
+
+d3 $ s "[~ ho]*4"
+   # gain 0.75
+   # hpf 4000
+
+d4 $ s "~ [cp, sn:2] ~ [cp, sn:2]"
+   # gain 0.8
+   # room 0.25
+
+d5 $ s "hh*16"
+   # gain "[0.6 0.2 0.4 0.3]*4"
+
+d6 $ s "industrial:2(7,16)"
+   # gain 0.5
+   # lpf 2500
+   # room 0.35
+
+d7 $ s "metal:1(3,8)"
+   # gain 0.6
+   # delay 0.4
+   # delaytime 0.125
+   # delayfeedback 0.4
+
+

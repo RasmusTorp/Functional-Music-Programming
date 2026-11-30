@@ -1,0 +1,49 @@
+import qualified Data.Map as Map
+import Data.String (fromString)
+import Data.Char (toLower)
+
+type NodeId = Int
+type Duration = Rational
+
+data Event
+    = Note String Duration
+    | Rest Duration
+    deriving (Show, Eq)
+
+type Graph = Map.Map NodeId (Event, [NodeId])
+
+musicGraph :: Graph
+musicGraph = Map.fromList
+    [ (0, (Note "C4" 1,   [1, 2]))
+    , (1, (Note "E4" 0.5, [3]))
+    , (2, (Note "G4" 0.5, [3]))
+    , (3, (Note "A4" 1,   [0]))
+    ]
+
+let traverseGraph graph start = dfs [] [start] where { dfs _ [] = []; dfs visited (node:remaining) | node `elem` visited = dfs visited remaining | otherwise = case Map.lookup node graph of { Nothing -> dfs visited remaining; Just (event, neighbours) -> event : dfs (node:visited) (neighbours ++ remaining) } }
+
+let toPattern events = note $ fromString $ unwords [map toLower p | Note p _ <- events]
+
+traverseGraph musicGraph 0
+
+d1 $ toPattern (traverseGraph musicGraph 0) # s "superpiano"
+
+hush
+
+let eventToPattern event =
+      case event of
+        Note p dur -> (dur, note (fromString (map toLower p)))
+        Rest dur   -> (dur, silence)
+
+let toPattern events = timeCat (map eventToPattern events)
+
+d1 $ every 2 rev $ toPattern (traverseGraph musicGraph 0) # s "superpiano"
+
+let transform = rev . fast 2
+
+d1 $ transform $ sound "bd hh sn cp"
+
+let twice f p = f (f p)
+d1 $ (twice (fast 2)) $ sound "bd sn"
+
+hush
