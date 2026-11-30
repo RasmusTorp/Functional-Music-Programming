@@ -1,0 +1,88 @@
+let bassChoices pitch =
+      case pitch of
+        "C4"  -> ["C2", "Af1", "F2"]
+        "D4"  -> ["G1", "Bf1"]
+        "Ef4" -> ["C2", "Af1"]
+        "F4"  -> ["F2", "Bf1"]
+        "G4"  -> ["C2", "G1"]
+        "Af4" -> ["Af1", "F2"]
+        "Bf4" -> ["Bf1", "G1"]
+        "B4"  -> ["G1"]
+        "C5"  -> ["C2", "Af1", "F2"]
+        _     -> ["C2"]
+
+let chooseBass previousBass event =
+      case event of
+        Rest _ -> previousBass
+        Note pitch _ ->
+          let choices = bassChoices pitch
+              alternatives = filter (/= previousBass) choices
+          in case alternatives of
+               []    -> previousBass
+               (b:_) -> b
+
+
+let supportsBass bass event =
+      case event of
+        Note pitch _ -> bass `elem` bassChoices pitch
+        Rest _       -> True
+
+let adjustWeights graph bass edges =
+      map (\(node, p) ->
+        case Map.lookup node graph of
+          Just (event, _) ->
+            if supportsBass bass event
+            then (node, p * 6)
+            else (node, p)
+          Nothing -> (node, p)
+      ) edges
+
+let melodyStep graph node previousBass rng =
+      case Map.lookup node graph of
+        Nothing -> []
+        Just (event, edges) ->
+          bassStep graph event edges previousBass rng
+    bassStep graph event edges previousBass rng =
+      let bass = chooseBass previousBass event
+          bassEvent = Note bass (eventDuration event)
+          weightedEdges = adjustWeights graph bass edges
+      in (event, bassEvent) :
+           case weightedEdges of
+             [] -> []
+             _  ->
+               let total = sum (map snd weightedEdges)
+                   (r, rng') = Random.randomR (0.0, total) rng
+                   next = chooseNext r weightedEdges
+               in melodyStep graph next bass rng'
+
+let composition =
+      take 128 (melodyStep markovGraph 0 "C2"
+        (Random.mkStdGen 42))
+
+let melodyEvents = map fst composition
+
+let bassEvents = map snd composition
+
+let keyShift = slow 8 $ note "<0 -1 -2 -3>"
+
+d1 $ (toTimedPattern melodyEvents |+ keyShift)
+   # s "supersaw"
+   # gain 0.65
+   # lpf (range 600 4500 $ slow 16 sine)
+   # resonance 0.2
+   # room 0.3
+
+d8 $ (s "[~ supersaw supersaw supersaw]*4"
+   # (toTimedPattern bassEvents |+ keyShift))
+   |+ note 12
+   # sustain 0.12
+   # lpf (range 800 3500 $ slow 8 sine)
+   # resonance 0.3
+   # shape 0.15
+   # gain 0.9
+
+hush
+
+take 32 bassEvents
+
+take 32 composition

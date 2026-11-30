@@ -1,0 +1,48 @@
+let fibs = 0 : 1 : zipWith (+) fibs (tail fibs)
+
+let fibMelody count =
+      n (listToPat $ map (\x -> fromIntegral (x `mod` 24))
+        $ take count fibs)
+      # s "supersaw"
+      # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
+        $ take count fibs)
+        # gain 0.9
+        # octave 5
+
+let fibMelody count =
+      n (listToPat $ map (\x -> fromIntegral ((x `mod` 10007) `mod` 24))
+        $ take count fibs)
+      # s "supersaw"
+      # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
+        $ take count fibs)
+      # gain 0.9
+      # room 0.6
+      # octave 4
+
+d1 $ slow 256 $ fibMelody 2048
+
+
+d1 $ slow 16 $ fibMelody 128
+
+d1 $ slow 15 $ fibMelody 120
+
+d1 $ slow 2
+   $ n (listToPat $ map (fromIntegral . (`mod` 24)) $ take 16 fibs)
+   # s "supersaw"
+   # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
+   $ take 16 fibs)
+
+d1 $ slow 2
+   $ n (listToPat $ map (\x -> fromIntegral (x `mod` 24))
+   $ take 16 fibs)
+   # octave 4
+   # s "supersaw"
+   # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
+   $ take 16 fibs)
+
+d1 $ slow 2
+   $ n (listToPat $ map fromIntegral $ take 9 fibs)
+   # s "supersaw"
+
+
+hush
