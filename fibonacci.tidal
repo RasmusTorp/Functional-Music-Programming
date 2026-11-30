@@ -7,7 +7,7 @@ let fibMelody count =
       # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
         $ take count fibs)
         # gain 0.9
-        # octave 5
+        # octave 4
 
 let fibMelody count =
       n (listToPat $ map (\x -> fromIntegral ((x `mod` 10007) `mod` 24))
