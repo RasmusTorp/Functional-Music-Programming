@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run from WSL: python3 experiments/note-matrix/server.py"""
-import json, os, pathlib, subprocess, shutil, argparse
+import json, os, pathlib, subprocess, shutil, argparse, errno
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlsplit, parse_qs
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -45,5 +45,20 @@ if __name__=="__main__":
         if db.exists(): flags += ["-package-db",str(db)]
         subprocess.run([ghc,*flags,"-package","tidal","-package","random",str(ROOT/"haskell/Checks.hs"),"-o",str(BUILD/"checks-run")],check=True)
         sys.exit(subprocess.run([str(BUILD/"checks-run")]).returncode)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        raise SystemExit(
+            f"Port {args.port} is already in use. If the note matrix is already running, "
+            f"open http://localhost:{args.port}/ in your browser.\n"
+            f"To run another instance, use: python3 experiments/note-matrix/server.py --port {args.port + 1}"
+        ) from None
     print(f"Note matrix: http://localhost:{args.port}/",flush=True)
-    ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nNote matrix stopped.")
+    finally:
+        server.server_close()
