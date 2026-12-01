@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Mathematical music lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%239ee5cd'/%3E%3Ctext x='10' y='30' font-size='30' fill='%23142c24'%3Eλ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head><body>
+<header class="topbar"><a class="brand" href="/"><span class="lambda">λ</span><strong>music<span>lab</span></strong></a><span class="header-rule"></span><span class="header-title">Mathematics → musical space → sound</span><span class="header-caption">A functional composition experiment</span></header>
+<main>
+<section class="intro"><p class="eyebrow">ONE PATTERN · THREE PERSPECTIVES</p><h1>Shape the mathematics.<br class="mobile-break"> Hear the music.</h1><p>Generate notes from a rule, transform them in musical space, and compare what you see with what you hear.</p></section>
+<div id="message" role="status" aria-live="polite">Loading the Haskell musical model…</div>
+<div class="lab-grid">
+<section class="panel source-panel" aria-labelledby="source-heading">
+  <div class="panel-heading"><span class="stage">01</span><h2 id="source-heading">Mathematical rule</h2><span class="view-label">FUNCTION VIEW</span></div>
+  <div class="source-controls"><label>Rule<select id="source"><option value="sine">Sine function</option><option value="ramp">Ramp function</option><option value="recurrence">Modular recurrence</option></select></label><label>Samples<select id="samples"><option>8</option><option>16</option><option>32</option></select></label></div>
+  <label class="turn-control"><span>Periods <output id="turns-value">1</output></span><input id="turns" type="range" min="1" max="4" step="1" value="1"></label>
+  <div class="formula" id="formula">f(t) = sin(2πt)</div>
+  <div id="curve" class="curve-chart"></div>
+  <p class="caption">The curve controls <strong>melody</strong>, not the audio waveform. Each sampled value becomes one note.</p>
+  <div class="mapping"><span>−1 … +1</span><span aria-hidden="true">→</span><span>C-major degrees</span><span aria-hidden="true">→</span><span>C4 … C5</span></div>
+</section>
+<section class="panel music-panel" aria-labelledby="music-heading">
+  <div class="panel-heading"><span class="stage">02</span><h2 id="music-heading">Musical space</h2><span class="view-label">TIME × PITCH</span></div>
+  <div class="listen-heading">LISTEN & COMPARE <span id="playing-label">Ready</span></div>
+  <div class="listen-controls"><button id="play-original" type="button" class="secondary-button" disabled>▶ Play original</button><button id="play-result" type="button" class="primary-button" disabled>▶ Play result</button><button id="stop" class="stop-button" type="button" disabled>Stop</button><label class="compact-check"><input id="loop" type="checkbox">Loop</label></div>
+  <div class="operation-intro">Apply operations to the notes. The original stays unchanged.</div>
+  <div class="operations">
+    <label class="operation"><span>Transpose <output id="transpose-value">+7 semitones</output></span><input id="transpose" type="range" min="-12" max="12" step="1" value="7"></label>
+    <label class="operation"><span>Duration</span><select id="stretch"><option value="0.5">0.5× · twice as fast</option><option value="1" selected>1× · original timing</option><option value="2">2× · twice as long</option></select></label>
+    <label class="operation reverse-control"><span>Order</span><span class="checkbox-label"><input id="reverse" type="checkbox">Reverse in time</span></label>
+    <label class="operation"><span>Harmony</span><select id="harmony"><option value="0">Single voice</option><option value="7">Add a perfect fifth (+7)</option><option value="12">Add an octave (+12)</option></select></label>
+  </div>
+  <div class="plot-toolbar"><div class="legend"><span><i class="original-key"></i> Original</span><span><i class="result-key"></i> Result</span></div><label class="compact-check"><input id="show-original" type="checkbox" checked>Compare original</label></div>
+  <div id="piano" class="piano-chart"></div>
+  <div class="phrase-summary"><span id="note-summary">8 notes → 8 notes</span><span id="duration-summary">2.00 s → 2.00 s</span><span>120 BPM · 4 beats/cycle</span></div>
+  <div class="engine-settings"><label>Sound<select id="engine"><option value="browser">Browser synth · ready to play</option><option value="tidal">Tidal / SuperDirt</option></select></label><span id="engine-help">Audio plays directly in this browser. No SuperCollider setup needed.</span></div>
+  <div id="tidal-settings" class="tidal-settings" hidden><label>Windows host<input id="host" type="text" spellcheck="false"></label><label>UDP port<input id="port" type="number" min="1" max="65535" value="57200"></label><p>Restart the updated Windows audio backend to load the pitched instrument.</p></div>
+  <div class="trace-detail" id="trace-detail">Select a sample, note, or network pitch to trace the same material across the three views.</div>
+</section>
+<section class="panel network-panel" aria-labelledby="network-heading">
+  <div class="panel-heading"><span class="stage">03</span><h2 id="network-heading">Note connections</h2><div class="segmented" role="group" aria-label="Network pattern"><button id="network-original" type="button" aria-pressed="false">Original</button><button id="network-result" type="button" aria-pressed="true">Result</button></div></div>
+  <div id="network" class="network-chart"></div>
+  <p class="caption"><span id="network-summary"></span> Nodes are pitches; arrows show consecutive notes in each voice, including last → first for a loop. Timing is shown in musical space.</p>
+</section>
+</div>
+<section class="functional-strip"><div><span class="eyebrow">THE FUNCTIONAL IDEA</span><p>Generate values. Map them into notes. Fold transformations over the notes.</p></div><pre><code id="functional-code"></code></pre></section>
+<footer><span>Rasmus Torp & Aniket Satish Kulkarni</span><span>All three views use one Haskell-generated event model.</span></footer>
+</main><noscript>Enable JavaScript to view and hear this mathematical music experiment.</noscript>
+</body></html>

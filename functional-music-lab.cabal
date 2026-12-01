@@ -10,8 +10,9 @@ common shared
   build-depends:
       base >=4.14 && <5
     , tidal >=1.9 && <2
+    , containers >=0.6 && <0.9
   hs-source-dirs: src
-  other-modules: MusicLab, Checks
+  other-modules: MusicLab, MusicGraph, MathMusic, MathChecks, Checks
 
 executable music-lab
   import: shared

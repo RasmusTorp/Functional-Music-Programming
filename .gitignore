@@ -3,3 +3,6 @@ dist-newstyle/
 *.hi
 *.o
 output/
+
+__pycache__/
+*.pyc

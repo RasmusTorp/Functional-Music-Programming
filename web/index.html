@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Music lab — Functional music programming</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231c2329'/%3E%3Ctext x='10' y='30' font-size='30' fill='%239de0ce'%3Eλ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Music lab home"><span class="brand-mark">λ</span><span>music<span class="brand-light">lab</span></span></a>
+  <span class="project-name">Functional music programming</span>
+  <span class="top-caption">Haskell · TidalCycles · SuperDirt</span>
+</header>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Musical examples">
+    <div class="sidebar-heading">COMPOSITIONS <span>06</span></div>
+    <nav id="demo-list" aria-label="Select a composition"></nav>
+    <div class="sidebar-bottom"><span class="small-symbol">λ</span><p>Small expressions.<br>Many possibilities.</p><p class="credits">Rasmus Torp<br>Aniket Satish Kulkarni</p></div>
+  </aside>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow" id="concept">IMMUTABLE REUSE</p><h1 id="demo-title">One source, two paths</h1><p id="description" class="description">Loading the Haskell music expressions…</p></div>
+      <button id="export" class="quiet-button" type="button" disabled>Export graph JSON</button>
+    </section>
+    <section class="transport" aria-label="Playback controls">
+      <button id="play" class="primary-button" type="button" disabled><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Start preview</span></button>
+      <div class="transport-clock"><span class="clock-value" id="cycle-display">0.00</span><span class="muted">cycle</span></div>
+      <div class="tempo"><strong>120</strong><span class="muted">BPM</span></div>
+      <div class="transport-spacer"></div>
+      <label class="audio-toggle"><input type="checkbox" id="audio"><span>SuperDirt audio</span></label>
+      <span class="mode-badge" id="mode">Visual preview</span>
+    </section>
+    <div class="audio-settings" id="audio-settings" hidden>
+      <label>Windows host<input id="host" type="text" value="127.0.0.1" spellcheck="false"></label>
+      <label>UDP port<input id="port" type="number" min="1" max="65535" value="57200"></label>
+      <span>Start the Windows audio backend first. This control starts real playback.</span>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div class="workspace">
+      <section class="graph-section" aria-labelledby="graph-heading">
+        <div class="section-heading"><h2 id="graph-heading">Composition graph</h2><span class="graph-count" id="graph-count"></span><div class="section-spacer"></div><button id="fit" type="button" class="text-button">Fit view</button></div>
+        <div id="graph-viewport" class="graph-viewport" aria-label="Music expression graph"><div id="graph-canvas" class="graph-canvas"></div></div>
+        <div class="graph-footer"><span><i class="legend-line"></i> Pattern dependency</span><span>Click a node to inspect its output</span></div>
+      </section>
+      <aside class="inspector" aria-labelledby="inspect-heading">
+        <p class="eyebrow">SELECTED NODE</p><div class="inspector-title"><span class="kind-icon" id="inspect-icon">↗</span><h2 id="inspect-heading">Output</h2></div>
+        <p id="inspect-detail" class="muted"></p>
+        <div class="inspector-divider"></div>
+        <div class="detail-label">EXPRESSION</div><pre><code id="inspect-code"></code></pre>
+        <div class="inspector-divider"></div>
+        <div class="detail-label">OUTPUT IN ONE CYCLE <span id="event-count"></span></div>
+        <div id="event-list" class="event-list"></div>
+      </aside>
+    </div>
+    <section class="timeline-section" aria-labelledby="timeline-heading">
+      <div class="section-heading"><h2 id="timeline-heading">A cycle, unfolded</h2><span class="muted">Each node's output · 0–1 cycle</span></div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+    <section class="expression-strip" aria-label="Haskell definition"><span class="code-language">hs</span><code id="definition"></code></section>
+    <footer class="page-footer"><span id="graph-note">Equal expressions share a node. Animation shows musical event activity, not Haskell evaluation.</span><span class="keyboard-hint"><kbd>1</kbd>–<kbd>6</kbd> examples <kbd>Space</kbd> play / pause</span></footer>
+  </main>
+</div>
+<noscript>This graph viewer requires JavaScript. Run the Haskell expression demo with cabal run music-lab -- --explain.</noscript>
+</body>
+</html>

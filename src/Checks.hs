@@ -3,6 +3,8 @@ module Checks (runChecks) where
 import Control.Monad (unless)
 import Data.List (sort)
 import MusicLab
+import qualified MusicGraph as G
+import MathChecks (mathChecks)
 import qualified Sound.Tidal.Context as T
 import System.Exit (exitFailure)
 
@@ -45,7 +47,14 @@ runChecks = do
         , ("mutual recursion has eight events", eventCount mutual == 8)
         , ("both mutually recursive functions terminate", alternateA 0 base == base && alternateB 0 base == base)
         , ("an empty layer is silent", eventCount (layer []) == 0)
-        ]
+        , ("reuse graph shares its source", length (G.graphNodes (G.buildGraph reused)) == 4)
+        , ("reuse graph keeps both branches", length (G.graphEdges (G.buildGraph reused)) == 4)
+        , ("duplicate layer inputs retain two edges", length (G.graphEdges (G.buildGraph (layer [base, base]))) == 3)
+        , ("sharing does not collapse simultaneous sounds", eventCount (layer [base, base]) == 4)
+        , ("recursive graph is a finite expansion", length (G.graphNodes (G.buildGraph recursive)) == 4)
+        , ("mutual recursion graph has all transformations", length (G.graphNodes (G.buildGraph mutual)) == 5)
+        , ("JSON strings escape newlines", G.jsonString "a\nb" == "\"a\\nb\"")
+        ] ++ mathChecks
   mapM_ (\(label, passed) -> putStrLn ((if passed then "PASS " else "FAIL ") ++ label)) checks
   unless (all snd checks) exitFailure
   putStrLn "All pattern checks passed. Audio output has not been tested by these checks."
