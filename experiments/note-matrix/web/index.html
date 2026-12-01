@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Note Connections · Mathematical Music</title><link rel="stylesheet" href="style.css">
+<main>
+<header><div class="eyebrow">FUNCTIONAL MUSIC LAB / ANIKET MAIN TEST</div><h1>Hear the connections.</h1><p>Turn a melody into weighted note connections. Change the weights, generate a route, and listen.</p></header>
+<section class="controls" aria-label="Composition controls">
+<label>Source<select id="source"><option value="jingle">Jingle Bells · chorus opening</option><option value="fibonacci">Fibonacci</option><option value="lucas">Lucas</option><option value="modular">Modular recurrence</option><option value="euclid">Fibonacci × Euclidean rhythm</option></select></label>
+<label>States<select id="mode"><option value="position">Note occurrences · preserve order</option><option value="pitch">Pitches · Markov variation</option></select></label>
+<label>Seed<input id="seed" type="number" min="0" max="2147483647" value="42"></label>
+<label>Events <small>0 = source length</small><input id="limit" type="number" min="0" max="128" value="0"></label>
+<label>Transpose<input id="transpose" type="number" min="-12" max="12" value="0"></label>
+<button id="generate">Generate route</button><button id="reset" class="secondary">Reset learned weights</button>
+</section>
+<div id="error" role="alert"></div>
+<div class="explanation"><strong id="title"></strong><code id="formula"></code><p id="meaning"></p></div>
+<section class="views">
+<article><div class="heading"><h2>Note connections</h2><span>Arrow = possible next state</span></div><svg id="graph" viewBox="0 0 640 560" aria-label="Directed note transition graph"></svg><p id="selection">Select a note or matrix cell to inspect a connection.</p></article>
+<article><div class="heading"><h2>Adjacency matrix</h2><label><input id="probability" type="checkbox"> Show probabilities</label></div><p>Rows: from · Columns: to. Edit weights, then generate. Empty rows stop playback.</p><div class="matrix-scroll" id="matrix"></div><p id="rowinfo">P(next | current) = weight ÷ sum of the row.</p></article>
+</section>
+<section class="listen"><div><h2>Listen and compare</h2><p id="result"></p></div><label>Tempo<input id="bpm" type="number" min="40" max="220" value="120"> BPM</label><button id="reference">Play reference</button><button id="play">Play generated</button><button id="stop" class="secondary">Stop</button><button id="export" class="secondary">Download Tidal</button></section>
+<p id="playstatus" role="status">Audio uses a browser bell synth. Download Tidal to play the same notes with SuperDirt.</p>
+<div id="route" aria-label="Generated note sequence"></div>
+<footer>The Christmas example is a simplified four-bar chorus opening in C major. Pitch-state walks reuse the reference rhythm as a template; the matrix represents pitch transitions only. No closing transition is added automatically.</footer>
+</main><script src="app.js"></script></html>
