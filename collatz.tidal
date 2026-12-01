@@ -1,0 +1,38 @@
+let collatz :: Integer -> [Integer]
+    collatz 1 = [1]
+    collatz n
+      | even n    = n : collatz (n `div` 2)
+      | otherwise = n : collatz (3*n + 1)
+
+let collatzSequence seed =
+      concatMap collatz [seed..]
+
+let collatzMelody seed count =
+      n (listToPat $ map (\x -> fromIntegral (x `mod` 24))
+        $ take count $ collatzSequence seed)
+      # s "supersaw"
+      # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
+        $ take count $ collatzSequence seed)
+      # gain 0.7
+      # octave 4
+      # octer 0.4
+      # crush (range 6 16 $ slow 8 sine)
+      # room 0.8
+      # size 0.7
+      # lpf (range 400 10000 $ (slow 16 sine + slow 7 sine) / 2)
+      # resonance (range 0.1 0.3 $ slow 12 sine)
+      # phaserrate 0.4 
+      # phaserdepth 0.7
+      # shape (range 0.01 0.3 
+      $ slow 16 sine)
+      # delay 0.5
+      # delaytime 0.1875
+      # delayfeedback 0.6
+      # pan (range 0.15 0.85 $ slow 8 sine)
+      # lock 1
+      # pan (range 0.125 0.85 $ slow 8 sine)
+      # shape (range 0.02 0.15 $ slow 24 sine)
+      
+d1 $ slow 256 $ collatzMelody 27 2048
+
+hush

@@ -1,7 +1,7 @@
 setcps (140/60/4)
 
 d2 $ s "bd:3*4"
-   # gain 1.2
+   # gain 1.25
    # shape 0.3
 
 d3 $ s "[~ ho]*4"

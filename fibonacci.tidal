@@ -1,5 +1,8 @@
+
+-- Defines the fibonacci sequence
 let fibs = 0 : 1 : zipWith (+) fibs (tail fibs)
 
+-- fibonacci mod 24 to keep within 2 octaves, count is the input for take
 let fibMelody count =
       n (listToPat $ map (\x -> fromIntegral (x `mod` 24))
         $ take count fibs)
@@ -9,6 +12,7 @@ let fibMelody count =
         # gain 0.9
         # octave 4
 
+-- fibonacci mod 10007 mod 24 (this creates a longer sequence before looping)
 let fibMelody count =
       n (listToPat $ map (\x -> fromIntegral ((x `mod` 10007) `mod` 24))
         $ take count fibs)
@@ -19,19 +23,6 @@ let fibMelody count =
       # room 0.6
       # octave 4
 
-d1 $ slow 256 $ fibMelody 2048
-
-
-d1 $ slow 16 $ fibMelody 128
-
-d1 $ slow 15 $ fibMelody 120
-
-d1 $ slow 2
-   $ n (listToPat $ map (fromIntegral . (`mod` 24)) $ take 16 fibs)
-   # s "supersaw"
-   # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
-   $ take 16 fibs)
-
 d1 $ slow 2
    $ n (listToPat $ map (\x -> fromIntegral (x `mod` 24))
    $ take 16 fibs)
@@ -40,9 +31,14 @@ d1 $ slow 2
    # legato (listToPat $ map (\x -> fromIntegral (x `mod` 5 + 1) / 5)
    $ take 16 fibs)
 
-d1 $ slow 2
-   $ n (listToPat $ map fromIntegral $ take 9 fibs)
-   # s "supersaw"
 
+d1 $ slow 256 $ fibMelody 2048
+
+
+d1 $ slow 16 $ fibMelody 128
+
+d2 $ slow 16 $ fibMelody 120
+
+d3 $ slow 32 $ fibMelody 240
 
 hush
