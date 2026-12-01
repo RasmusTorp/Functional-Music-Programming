@@ -12,10 +12,6 @@ data Event
     | Rest Duration
     deriving (Show, Eq)
 
-type Graph = Map.Map NodeId (Event, [NodeId])
-
-let toPattern events = note $ fromString $ unwords [map toLower p | Note p _ <- events]
-
 let eventToPattern event =
       case event of
         Note p dur -> (dur, note (fromString (map toLower p)))
@@ -24,9 +20,5 @@ let eventToPattern event =
 let toPattern events = timeCat (map eventToPattern events)
 
 let eventDuration e = case e of { Note _ dur -> dur; Rest dur -> dur }
-
-let eventToPattern e = case e of { Note p dur -> (dur, note (fromString (map toLower p))); Rest dur -> (dur, silence) }
-
-let toPattern events = timeCat (map eventToPattern events)
 
 let toTimedPattern events = slow (pure (sum (map eventDuration events) / 4)) (toPattern events)
